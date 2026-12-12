@@ -1,0 +1,20 @@
+name: McTChallenge
+version: '1.0.0'
+main: io.github.joonas.mcchallenge.McTChallengePlugin
+api-version: '26.4'
+author: Joonas
+description: McT-Challenge Plugin - Wettbewerb mit Gruppen, Stats und Discord-Integration
+commands:
+  challenge:
+    description: Hauptbefehl für die McT-Challenge
+    usage: /challenge <start|ende|backup|restore|status|stats|top|gruppe|truhe|dashboard|wette|debug|discord>
+permissions:
+  mctchallenge.admin:
+    description: Alle Rechte (OP)
+    default: op
+  mctchallenge.player:
+    description: Spieler-Rechte (dashboard, gruppe, top, truhe, wette)
+    default: true
+  mctchallenge.bypass:
+    description: Umgeht Spawn-Schutz und PvP-Regeln
+    default: op

@@ -22,3 +22,41 @@
 # virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
 hs_err_pid*
 replay_pid*
+
+# --- Gradle / Build ---
+build/
+.gradle/
+out/
+bin/
+
+# --- IDE ---
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+.classpath
+.project
+.settings/
+
+# --- PaperMC Testserver (server/) ---
+# Server-JAR & Welt-Daten
+server/paper.jar
+server/world/
+server/world_*/
+server/world-*/
+server/*/world*/
+# Runtime-Daten & Logs
+server/logs/
+server/cache/
+server/libraries/
+server/versions/
+server/*.log
+# Spieler-State (änder sich laufend)
+server/usercache.json
+server/banned-ips.json
+server/banned-players.json
+server/whitelist.json
+# Plugin-JARs & Plugin-Datenordner (kommen aus Build/Runtime, inkl. bStats/spark/tmp)
+server/plugins/*
+!server/plugins/.gitkeep

@@ -1,0 +1,15 @@
+# McT-Challenge Plugin Konfiguration
+
+spawn:
+  world: "world"
+  x: 0
+  z: 0
+  protection-radius: 80     # Radius um Spawn für Griefing-Schutz
+
+discord:
+  webhook-url: "https://discordapp.com/api/webhooks/1579912480661180587/GoXx81g3btqqm-DjyLro2-EynxCpC5JJDVZJQ-o_vLzQm77_NgmRkmpDNu8xMVOe1jkL"
+  daily-time: "20:00"       # Uhrzeit für tägliche Stats (HH:mm)
+
+challenge:
+  max-group-size: 5
+  min-group-size: 2

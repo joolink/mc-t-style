@@ -1,0 +1,83 @@
+plugins {
+    id 'base'
+}
+
+// Paper server version for the test server
+def paperVersion = '26.3'
+def paperBuild = '273'
+def paperDownloadUrl = "https://fill-data.papermc.io/v1/objects/2279e4e07120679c8847eee24565b37494b8189b7fd9f33767a3757f2f041364/paper-${paperVersion}-${paperBuild}.jar"
+def serverDir = layout.projectDirectory.dir('server')
+
+// Download Paper server JAR if not present
+tasks.register('downloadPaper') {
+    description = 'Downloads the Paper server JAR for local testing'
+    group = 'server'
+
+    def paperJar = serverDir.file('paper.jar')
+
+    onlyIf {
+        !paperJar.asFile.exists()
+    }
+
+    doLast {
+        serverDir.asFile.mkdirs()
+        println "Downloading Paper ${paperVersion} build #${paperBuild}..."
+        paperJar.asFile.withOutputStream { out ->
+            new URL(paperDownloadUrl).withInputStream { input ->
+                out << input
+            }
+        }
+        println "Paper server downloaded to ${paperJar.asFile}"
+    }
+}
+
+// Copy the built plugin to the server's plugins folder (nur JAR, keine Daten löschen!)
+tasks.register('copyPlugin', Copy) {
+    description = 'Copies the built plugin JAR to the test server plugins folder'
+    group = 'server'
+
+    dependsOn ':app:shadowJar'
+
+    from(layout.projectDirectory.dir('app/build/libs')) {
+        include 'mc-t-challenge-*.jar'
+        exclude 'app-*.jar'
+    }
+    into serverDir.dir('plugins')
+
+    doLast {
+        println "Plugin JAR kopiert (Plugin-Daten bleiben erhalten)"
+    }
+}
+
+// Start the test server (builds plugin first)
+tasks.register('runServer', JavaExec) {
+    description = 'Builds the plugin, copies it to the server, and starts the test server'
+    group = 'server'
+
+    dependsOn 'downloadPaper', 'copyPlugin'
+
+    workingDir = serverDir.asFile
+    mainClass = '-jar'
+    args 'paper.jar', 'nogui'
+
+    // JVM args for the server
+    jvmArgs '-Xms2G', '-Xmx4G',
+            '-XX:+UseG1GC',
+            '-XX:+ParallelRefProcEnabled',
+            '-XX:MaxGCPauseMillis=200',
+            '-XX:+UnlockExperimentalVMOptions',
+            '-XX:+DisableExplicitGC',
+            '-XX:+AlwaysPreTouch',
+            '-XX:G1NewSizePercent=30',
+            '-XX:G1MaxNewSizePercent=40',
+            '-XX:G1HeapRegionSize=8M'
+
+    standardInput = System.in
+}
+
+// Quick task: build plugin and copy to server without starting
+tasks.register('deployPlugin') {
+    description = 'Builds the plugin and copies it to the test server (server must be restarted manually)'
+    group = 'server'
+    dependsOn 'copyPlugin'
+}
